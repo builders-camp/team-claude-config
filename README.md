@@ -189,7 +189,7 @@ Three groups: lifecycle (day-to-day work), discovery frameworks, and meta (manag
 | `/qa` | Product QA checklist: user journeys, functional + non-functional checks, release safety |
 | `/deep-review` | Full audit (architecture, code quality, tests, performance). **Use only for** large features, refactors, or security/performance work |
 | `/deploy` | Safe feature-branch deploy: branch → commit → preflight (TS compile) → push → open draft PR with labels. **Never auto-merges.** |
-| `/merge` | Safe PR merge: pre-merge gate → squash merge → cleanup → opted-in stack pack post-merge steps. **Manual trigger only.** |
+| `/merge` | Safe PR merge: pre-merge gate → squash merge → cleanup → opted-in stack pack post-merge steps. **Runs only on an explicit user request to merge.** |
 | `/recap` | Plain-language recap of what shipped or changed |
 | `/browser-qa` | Read-only Playwright check of a deploy preview (never production); PASS/FAIL/SKIPPED with evidence. Fail-open. |
 
