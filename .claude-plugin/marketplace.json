@@ -10,7 +10,7 @@
     {
       "name": "delivery",
       "source": "./plugins/delivery",
-      "description": "Builders Camp delivery harness: @pm routing, discovery, design, engineering, implement, review, QA, deploy, merge."
+      "description": "Product delivery harness: @pm routing, discovery, design, engineering, implement, review, QA, deploy, merge."
     },
     {
       "name": "team-os",

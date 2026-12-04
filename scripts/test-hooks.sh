@@ -1,5 +1,6 @@
 #!/bin/bash
-# Feeds sample PreToolUse JSON to plugins/delivery/hooks/guard-main.sh and guard-prod-db.sh.
+# Feeds sample PreToolUse JSON to plugins/delivery/hooks/guard-main.sh and guard-prod-db.sh,
+# and checks that subagent-start.sh emits valid SubagentStart JSON.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
@@ -54,6 +55,14 @@ for h in guard-main.sh guard-prod-db.sh; do
   garbage "$h" 'not json' 'not json'
   garbage "$h" '' 'empty stdin'
 done
+
+# SubagentStart: must print valid JSON carrying the subagent rules as additionalContext.
+out="$(printf '{}' | "$root/plugins/delivery/hooks/subagent-start.sh")"; rc=$?
+if [ $rc -eq 0 ] && printf '%s' "$out" | jq -e '.hookSpecificOutput.hookEventName == "SubagentStart" and (.hookSpecificOutput.additionalContext | contains("delivery:<agent>"))' >/dev/null 2>&1; then
+  pass=$((pass+1)); echo "PASS [subagent-start.sh] emits rules JSON"
+else
+  fail=$((fail+1)); echo "FAIL [subagent-start.sh] emits rules JSON (rc=$rc out=$out)"
+fi
 
 echo "---"; echo "passed: $pass, failed: $fail"
 [ $fail -eq 0 ]

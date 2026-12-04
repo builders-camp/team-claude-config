@@ -24,7 +24,7 @@ You are operating in a product-first, speed-oriented environment.
 ## Agent Strategy
 
 - **ROUTING GATE — every new user task.** Before your first Edit/Write/Bash/Agent(non-pm) tool call on a new user task, you MUST do exactly one of:
-  - **(a) Route to @pm:** invoke `Agent(subagent_type=pm)` first (`delivery:pm` when this config is installed as the `delivery` plugin), then execute its `Handoff:` directive in the same turn (typically `INVOKE @implementer NOW with...`). Do not ask the user to re-invoke.
+  - **(a) Route to @pm:** invoke `Agent(subagent_type="delivery:pm")` first, then execute its `Handoff:` directive in the same turn (typically `INVOKE @implementer NOW with...`). Do not ask the user to re-invoke.
   - **(b) Skip with a named reason:** output the literal line `Routing: skip — reason: <X>` at the top of your reply, where `<X>` is **exactly one of** these four strings:
     - `pure conversation` — no code/files/shell touched
     - `clarifying my own prior output` — answering a question about something you just said
@@ -56,6 +56,8 @@ You are operating in a product-first, speed-oriented environment.
 - `@qa` — acceptance criteria, release readiness.
 
 `@pm` routes; see `agents/pm.md` for the routing table and validation gates.
+
+**Names:** every `@<agent>` here and in a `Handoff:` line is the plugin agent `delivery:<agent>`; pass that as `subagent_type`. A bare name can resolve to a personal agent of the same name in `~/.claude/agents/`. Subagents get a short copy of the key rules from a `SubagentStart` hook (`hooks/subagent-rules.md`).
 
 **Callers:** never invoke a specialist directly unless `@pm` handed off with `INVOKE @<agent>`. After a validation gate, re-invoke `@pm` (not the specialists) with "validated, proceed".
 

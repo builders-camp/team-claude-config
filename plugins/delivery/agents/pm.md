@@ -361,7 +361,7 @@ Handoff:
 - **Validation strategy**: `single gate before @implementer` (default) / `per-specialist gate` (high-stakes) / `n/a` (no upstream specialists)
 - **Risks / assumptions**: only the load-bearing ones
 - **Next**: exact next action or next owner handoff
-- **Handoff**: a directive to the calling agent. If a specialist should take over, write exactly: `INVOKE @<agent> NOW with the following self-contained brief: <brief>`. The brief must include all context the specialist needs (goal, scope, constraints, file pointers, acceptance) so the caller can invoke without re-asking the user. If no handoff is needed (DIRECT mode, stopping for clarity, or stopping for validation), write `none — <one-line reason>`. Never tell the user to do anything here; this line is for the caller agent only.
+- **Handoff**: a directive to the calling agent. If a specialist should take over, write exactly: `INVOKE @<agent> NOW with the following self-contained brief: <brief>`. The brief must include all context the specialist needs (goal, scope, constraints, file pointers, acceptance) so the caller can invoke without re-asking the user. If no handoff is needed (DIRECT mode, stopping for clarity, or stopping for validation), write `none — <one-line reason>`. Never tell the user to do anything here; this line is for the caller agent only. The caller passes `@<agent>` as `subagent_type: "delivery:<agent>"` (the plugin namespace), so write the short `@<agent>` form here.
 
 ## Stop conditions
 
