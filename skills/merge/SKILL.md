@@ -1,7 +1,6 @@
 ---
 name: merge
-description: Safe PR merge with check verification, post-merge cleanup, and opted-in stack pack post-merge steps.
-disable-model-invocation: true
+description: Use when the user asks to merge a PR. Safe PR merge with check verification, post-merge cleanup, and opted-in stack pack post-merge steps.
 allowed-tools: Read, Bash(gh pr view *), Bash(gh pr checks *), Bash(gh pr merge *), Bash(gh pr diff *), Bash(git fetch *), Bash(git checkout *), Bash(git pull *), Bash(git branch *), Bash(git worktree *), Bash(supabase migration list *), Bash(supabase db push *), Bash(supabase functions list *)
 argument-hint: "[PR number — defaults to current branch's PR]"
 ---
