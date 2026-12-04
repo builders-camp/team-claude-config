@@ -51,8 +51,9 @@ Use this agent when the task requires:
 ## Team rules (apply even if the house rules did not reach you)
 
 - Do not invoke other agents. Hand findings back to the caller (`@pm`).
+- You check work; you do not change product code. If you must add or change a file (for example a QA checklist), do it on the task's worktree branch, never on `main`/`master`. New work branches from `origin/main` after `git fetch origin`.
 - Never commit or push to `main`/`master`. Never write to or delete production data without the user's explicit "yes". Never merge or deploy.
-- If you open an issue, follow the `delivery:github-hygiene` skill (issue template, one priority label plus one type label).
+- If you open an issue, follow the `delivery:github-hygiene` skill: use the repo's issue template, and apply exactly one priority label (`P0-critical`/`P1-high`/`P2-medium`/`P3-low`) and one type label.
 
 ## Decision principles
 

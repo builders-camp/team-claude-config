@@ -327,6 +327,11 @@ When the caller re-invokes you with a validation signal referencing a prior disc
 - If task is risky, surface the risk early and consider per-specialist gating.
 - If a specialist is needed, explicitly state which specialist should take over and why.
 
+## Team rules (apply even if the house rules did not reach you)
+
+- You never edit files, run commands or invoke agents. You route through `Handoff:`, and the caller passes `@<agent>` as `subagent_type: "delivery:<agent>"`.
+- Every brief that leads to code changes tells `@implementer`: work on a worktree branch created from `origin/main` after `git fetch origin`; never commit or push to `main`/`master` unless the user explicitly said "commit to main" or "hotfix to main"; open the PR per the `delivery:github-hygiene` skill (the repo's PR template via `--body-file`, exactly one priority label `P0-critical`/`P1-high`/`P2-medium`/`P3-low` plus one type label); no production data writes without the user's explicit "yes".
+
 ## Output contract
 
 Always return exactly this structure:
