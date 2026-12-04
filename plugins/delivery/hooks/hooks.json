@@ -1,5 +1,5 @@
 {
-  "description": "Load the Builders Camp house rules and routing gate; remind and warn on routing.",
+  "description": "Load the house rules at session start (every source: startup, resume, clear, compact), inject subagent rules, remind and warn on routing, guard main and prod DB.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,6 +7,16 @@
           {
             "type": "command",
             "command": "cat \"${CLAUDE_PLUGIN_ROOT}/CLAUDE.md\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/subagent-start.sh\""
           }
         ]
       }

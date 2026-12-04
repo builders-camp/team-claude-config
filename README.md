@@ -6,7 +6,7 @@ Builders Camp's Claude Code plugin marketplace (`campkit`). Two plugins:
 
 | Plugin | Contains |
 |---|---|
-| `delivery` (`plugins/delivery`) | 12 agents (`@pm` + specialists), 22 skills (18 workflow skills, `/delivery:implement`, the `github-hygiene` and `gh-actions-safety` rule skills, and the opt-in `stack-supabase-vercel`), 5 hooks (house rules at session start, routing-gate reminder, routing-gate warning, `guard-main`, `guard-prod-db`), the loops kit (`plugins/delivery/loops/`, 4 files), `plugins/delivery/CLAUDE.md` (house rules) |
+| `delivery` (`plugins/delivery`) | 12 agents (`@pm` + specialists), 22 skills (18 workflow skills, `/delivery:implement`, the `github-hygiene` and `gh-actions-safety` rule skills, and the opt-in `stack-supabase-vercel`), 6 hooks (house rules at session start, subagent rules at subagent start, routing-gate reminder, routing-gate warning, `guard-main`, `guard-prod-db`), the loops kit (`plugins/delivery/loops/`, 4 files), `plugins/delivery/CLAUDE.md` (house rules) |
 | `team-os` (`plugins/team-os`) | Placeholder. No skills yet; reserves the name |
 
 ## Install
@@ -28,6 +28,44 @@ Update: `claude plugin marketplace update campkit && claude plugin update delive
 Plugin components are namespaced: skills are `/delivery:plan`, `/delivery:fix`, and so on; agents are `delivery:pm` (`@agent-delivery:pm`). The rest of this README uses the short names.
 
 The house rules in `plugins/delivery/CLAUDE.md` reach Claude through a `SessionStart` hook that prints the file, because plugins cannot ship a native CLAUDE.md. Hook output has no `@imports`, so that file must stay self-contained and under 9,000 characters (hook output over 10,000 is cut to a preview; `scripts/lint-skills.sh` enforces the cap). Put detail in skills or agents.
+
+## Teams outside Builders Camp
+
+`delivery` is generic: nothing in it is Builders Camp-specific. Teams at other companies install `delivery` only. `team-os` is Builders Camp's own ops plugin.
+
+- **Access:** the plugin installs from this GitHub repo, so every installer needs read access to it. While the repo is private, add the other team's people (or a team in their org) as read-only collaborators. Otherwise installs and updates fail with a git auth error.
+- **Prompt teammates automatically:** commit this to a project's `.claude/settings.json`. After a teammate trusts the folder, Claude Code offers to add the marketplace and install `delivery`:
+
+  ```json
+  {
+    "extraKnownMarketplaces": {
+      "campkit": {
+        "source": { "source": "github", "repo": "builders-camp/campkit" }
+      }
+    },
+    "enabledPlugins": {
+      "delivery@campkit": true
+    }
+  }
+  ```
+
+  `enabledPlugins` alone does not install anything. Each person still accepts the prompt or runs `claude plugin install delivery@campkit` once.
+- **Updates:** auto-update is off by default for marketplaces other than Anthropic's official ones. Run the update command above, or turn on auto-update for `campkit` in `/plugin` → Marketplaces.
+- **Your own rules on top:** a project's `CLAUDE.md` still loads natively and wins on project conventions. Personal agents in `~/.claude/agents/` with the same short name (e.g. `pm`) do not clash, because the plugin's agents are always called as `delivery:<name>`.
+
+## How the house rules reach Claude
+
+- **Main session:** a `SessionStart` hook with no matcher prints `plugins/delivery/CLAUDE.md`. No matcher means it runs on every source (`startup`, `resume`, `clear`, `compact`), so the rules come back after compaction.
+- **Every turn:** a `UserPromptSubmit` hook re-injects the routing gate.
+- **Subagents:** a `SubagentStart` hook injects `plugins/delivery/hooks/subagent-rules.md`. That's a short copy of the rules subagents need: hand back instead of invoking specialists, worktree and no commits to `main`, PR template and labels, no production writes without a yes. `@pm`, `@implementer` and `@qa` also carry these rules in their own definitions, so they hold even if a hook doesn't run.
+
+## Author's machine: avoid loading everything twice
+
+If you used the old `install.sh`, your `~/.claude` has symlinks into the repo checkout. With those in place, installing the plugin loads every skill twice (`/plan` and `/delivery:plan`), loads the house rules twice (native `~/.claude/CLAUDE.md` plus the hook), and runs the routing hooks twice. Switch in this order:
+
+1. List the old symlinks with the `find` command under Breaking changes, and remove the ones it shows.
+2. Remove the old hook entries from `~/.claude/settings.json` if you merged them by hand.
+3. Install the plugin as above. To try changes from a local checkout before pushing, run `claude --plugin-dir <checkout>/plugins/delivery`. Do this in a shell where the plugin is disabled (`claude plugin disable delivery@campkit`), or the installed copy loads too.
 
 ## Switch it off for one project
 
